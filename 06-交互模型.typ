@@ -46,8 +46,8 @@ $ μ = α + β_1 x_1 + β_2 x_2 + β_3 x_1 x_2 $
 重写可得
 
 $
-  μ & = α + underbrace((β_1 + β_3 x_2), "slope of" med x_1) x_1 + β_2 x_2 \
-  μ & = α + β_1 x_1 + underbrace((β_2 + β_3 x_1), "slope of" med x_2)
+  μ & = α + underbrace((β_1 + β_3 x_2), "slope of" x_1) x_1 + β_2 x_2 \
+  μ & = α + β_1 x_1 + underbrace((β_2 + β_3 x_1), "slope of" x_2)
 $
 
 这向我们展示了以下视角

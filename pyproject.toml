@@ -1,4 +1,5 @@
 [tool.ruff]
+extend-include = ["*.ipynb"]
 fix = true
 fix-only = true
 target-version = "py311"

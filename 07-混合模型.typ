@@ -58,9 +58,9 @@ cs_exp = cs["exp"]
 clusters = 2
 with pm.Model() as model_mg:
     p = pm.Dirichlet("p", a=np.ones(clusters))
-    means = pm.Normal("means", mu=cs_exp.mean(), sd=10, shape=clusters)
-    sd = pm.HalfNormal("sd", sd=10)
-    y = pm.NormalMixture("y", w=p, mu=means, sd=sd, observed=cs_exp)
+    means = pm.Normal("means", mu=cs_exp.mean(), sigma=10, shape=clusters)
+    sd = pm.HalfNormal("sd", sigma=10)
+    y = pm.NormalMixture("y", w=p, mu=means, sigma=sd, observed=cs_exp)
     idata_mg = pm.sample(random_seed=123)
 
 az.plot_trace(idata_mg, ["means", "p"])
@@ -242,7 +242,7 @@ $ w_k = β_k^' ⋅ product_(i=1)^(k - 1)(1 - β_i^') $
 ```python
 def stick_breaking(α, K):
     β = pm.Beta("β", 1.0, α, shape=K)
-    return β * pm.math.concatenate([[1.0], tt.extra_ops.cumprod(1.0 - β)[:-1]])
+    return β * pm.math.concatenate([[1.0], pm.math.cumprod(1.0 - β)[:-1]])
 
 with pm.Model() as model_stick:
     α = pm.Gamma("α", 1, 1.0)
@@ -252,7 +252,7 @@ with pm.Model() as model_stick:
     )
     sd = pm.HalfNormal("sd", sigma=10, shape=K)
     obs = pm.NormalMixture("obs", w, means, sigma=sd, observed=cs["exp"].to_numpy())
-    idata_g = pm.sample(1000, tune=2000, nuts={"target_accept": 0.9})
+    idata_g = pm.sample(1000, tune=2000, target_accept=0.9)
 ```
 
 从下图中可看到，$α$的值相当低，这说明描述数据所需的分量很少。因为是通过截断棍断程序来近似于无限 DP，故检查截断值$K$是否没有引入偏差是很重要的。一个简单的方法是绘制每个组分的平均权重，为了安全起见，应该有几个组分的权重可忽略不计，否则必须增加截断值。可看到，只有少数的第一个分量是重要的，因此可以相信$K = 20$对于这个模型和数据来说是足够大的。

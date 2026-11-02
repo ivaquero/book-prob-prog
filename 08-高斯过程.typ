@@ -115,7 +115,7 @@ _"以时间或空间为索引的随机变量集合，这些随机变量的每个
 
 接下来我们将$y$作为$x$加上一些噪声的函数$f$来建模。
 
-$ y ∼ 𝒩(μ = f(x)), σ = ɛ $
+$ y ∼ 𝒩(μ = f(x), σ = ɛ) $
 
 其中，$ɛ ∼ (0, σ_ɛ)$。在$f$上设置 GP 作为先验分布，从而有
 
@@ -165,7 +165,7 @@ X_new = np.linspace(np.floor(x.min()), np.ceil(x.max()), 100)[:, None]
 with model_reg:
     # del model_reg.named_vars['f_pred']
     f_pred = gp.conditional("f_pred", X_new)
-    pred_samples = pm.sample_posterior_predictive(idata_reg, var_names=[f_pred])
+    pred_samples = pm.sample_posterior_predictive(idata_reg, var_names=["f_pred"])
 
 _, ax = plt.subplots(figsize=(12, 5))
 pm.gp.util.plot_gp_dist(

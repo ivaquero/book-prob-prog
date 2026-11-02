@@ -215,7 +215,7 @@ with pm.Model() as model_neg:
 ```python
 ans = pd.read_csv("../data/anscombe.csv")
 x_3 = ans.query("group == III")["x"].to_numpy().flatten()
-y_3 = ans("group == III")["y"].to_numpy().flatten()
+y_3 = ans.query("group == III")["y"].to_numpy().flatten()
 x_3 = x_3 - x_3.mean()
 
 with pm.Model() as anscombe_t:
@@ -427,7 +427,7 @@ with pm.Model(coords=coords) as hierarchical_centered:
     β_σ_h = pm.HalfNormal("β_σ", sigma=5)
     # priors
     α_h = pm.Normal("α", mu=α_μ_h, sigma=α_σ_h, dims="group")
-    β_h = pm.Normal("β", mu=β_μ_h, sigma=β_μ_h, dims="group")
+    β_h = pm.Normal("β", mu=β_μ_h, sigma=β_σ_h, dims="group")
     σ_h = pm.HalfNormal("σ", 5)
     _ = pm.Normal(
         "y_pred", mu=α_h[idx_g] + β_h[idx_g] * x_m_g, sigma=σ_h, observed=y_m_g

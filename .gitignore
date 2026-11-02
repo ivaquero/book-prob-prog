@@ -8,6 +8,10 @@
 .tmp
 articles
 tmp
+
+# Editor / build artifacts
+.ipynb_checkpoints/
+build/
 images
 
 test.*
