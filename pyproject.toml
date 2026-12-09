@@ -1,8 +1,12 @@
+[project]
+name = "book-prob-prog"
+version = "0.1.0"
+requires-python = ">=3.14"
+
 [tool.ruff]
 extend-include = ["*.ipynb"]
 fix = true
-fix-only = true
-target-version = "py311"
+target-version = "py314"
 line-length = 88
 
 [tool.ruff.format]
