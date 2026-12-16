@@ -231,7 +231,7 @@ with pm.Model() as anscombe_t:
 
 这里，我们使用一个移位的指数（shifted exponential）$ν_("_")$来避免正态参数$ν$的值接近于零，因为没有移位的指数给了$0$附近的值上太多权重。如@ans，$α, β$和$ϵ$的范围非常窄，$ϵ ≈ 0$。运行一个后验预测检查来探索模型对数据的捕捉程度。
 
-#let csv1 = csv("python/bap-02-ans.csv")
+#let csv1 = csv("book/bap-02-ans.csv")
 #figure(
   tableq(csv1, 10, inset: 0.31em),
   caption: "Anscombe III 鲁棒估计",

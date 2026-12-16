@@ -71,7 +71,7 @@ az.plot_trace(idata_mg, ["means", "p"])
   caption: "混合模型的轨迹",
 )
 
-#let csv1 = csv("python/bap-07-gmm-2.csv")
+#let csv1 = csv("book/bap-07-gmm-2.csv")
 #figure(
   tableq(csv1, 10, inset: 0.31em),
   caption: "混合模型的抽样统计",
@@ -103,7 +103,7 @@ with pm.Model() as model_mgp:
     idata_mgp = pm.sample(1000, random_seed=123)
 ```
 
-#let csv1 = csv("python/bap-07-gmm-2p.csv")
+#let csv1 = csv("book/bap-07-gmm-2p.csv")
 #figure(
   tableq(csv1, 10, inset: 0.31em),
   caption: "混合模型均值排序后的统计",
@@ -129,7 +129,7 @@ with pm.Model() as model_mgp:
   caption: "不同组分数混合模型的 IQR",
 )
 
-#let csv1 = csv("python/bap-07-gmm-k.csv")
+#let csv1 = csv("book/bap-07-gmm-k.csv")
 #figure(
   tableq(csv1, 10, inset: 0.31em),
   caption: "不同组分数混合模型的比较",

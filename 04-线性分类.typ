@@ -74,7 +74,7 @@ with pm.Model() as model_lg:
     idata_lg = pm.sample(random_seed=123)
 ```
 
-#let csv1 = csv("python/bap-04-iris-logreg.csv")
+#let csv1 = csv("book/bap-04-iris-logreg.csv")
 #figure(tableq(csv1, 10, inset: 0.31em), caption: "逻辑回归的系数", kind: table)
 
 下图显示了萼片长度与鸢尾种类的关系（`setosa = 0`，`versicolor = 1`）。为了避免重叠，这里二进制响应变量是抖动的。S 形线是$θ$的均值。这条线可被解释为知道萼片长度的值时，花是 `versicolor`（x = 1）的概率。决策边界被表示为一条垂直线，左边对应于$0$（`setosa`），右边的值对应于 $1$ （`versicolor`）。。半透明带为各曲线的 94％ HPD。
@@ -138,7 +138,7 @@ with pm.Model() as model_rlg:
   caption: "sigmoid 函数的鲁棒决策边界",
 )
 
-#let csv1 = csv("python/bap-04-iris-logreg-t.csv")
+#let csv1 = csv("book/bap-04-iris-logreg-t.csv")
 #figure(
   tableq(csv1, 10, inset: 0.31em),
   caption: "鲁棒逻辑回归的系数",
@@ -201,7 +201,7 @@ $ log frac(p(y=1), 1 - p(y=1)) = α + X β $
 
 概率到几率的变换是单调递增变换，概率被限制在$[0, 1]$区间，而几率则在$[0, ∞)$。对数是另一种单调变换，对数几率在$(-∞, ∞)$区间内。故，总结提供的系数均是以对数几率为标准的。
 
-#let csv1 = csv("python/bap-04-iris-logreg-multi.csv")
+#let csv1 = csv("book/bap-04-iris-logreg-multi.csv")
 #figure(
   tableq(csv1, 10, inset: 0.31em),
   caption: "多元逻辑回归的系数估计",
@@ -270,7 +270,7 @@ $
 
 这里，暂时选择第三种。于是由协方差矩阵得到的$R^2$显示，我们模型中的变量是高度相关的。
 
-#let csv1 = csv("python/bap-04-multireg-r2.csv")
+#let csv1 = csv("book/bap-04-multireg-r2.csv")
 #figure(
   tableq(csv1, 10, inset: 0.31em),
   caption: "多元线性回归的R²",
@@ -420,7 +420,7 @@ with pm.Model() as ZIP_reg:
 - 每多$1$个孩子，预期的捕鱼数量就会减少约$0.93$
 - 乘坐露营车会增加约$0.81$的预期捕鱼数量
 
-#let csv1 = csv("python/bap-04-fish-zipreg.csv")
+#let csv1 = csv("book/bap-04-fish-zipreg.csv")
 #figure(
   tableq(csv1, 10, inset: 0.31em),
   caption: "ZIP 回归系数",
