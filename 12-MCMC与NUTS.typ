@@ -1,5 +1,5 @@
 #import "lib/lib.typ": *
-#show: chapter-style.with(title: "Markov 抽样", info: info)
+#show: chapter-style.with(title: "MCMC 与 NUTS", info: info)
 
 = Markov 链
 <Markov-链>

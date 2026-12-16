@@ -245,50 +245,6 @@ x_3 = iris_df[["sepal_length", "sepal_width"]].to_numpy()
 - 输入更多的先验信息
 - 运行一个替代模型
 
-== 协方差矩阵
-
-对于多元变量的相关性，还可以使用协方差矩阵。当描述一个二元 Gaussian 分布，需要 2 个均值，每个边际 Gaussian 都需要 1 个，因此需要一个$2 × 2$ 的协方差矩阵
-
-$
-  Σ = mat(
-    delim: "[",
-    σ_(x_1)^2, ρ_(x_1 x_2);
-    ρ_(x_1 x_2), σ_(x_2)^2
-  )
-$
-
-#figure(
-  image("images/bbap/bap-05-covmat.png", width: 65%),
-  caption: "协方差矩阵",
-)
-
-在协方差矩阵的主对角元是每个变量的方差，矩阵中的其他元素是协方差（变量之间的方差），用$ρ$来表示。由于不知道协方差矩阵的值，我们必须使用先验，这里有 3 个选择
-
-- 使用 Wishart 分布，其可被认为是 Gamma 分布的高维泛化，也可被认为是$χ^2$分布的泛化
-- 使用 LKJ 先验，其为相关矩阵的先验，一般来说，从相关性的角度考虑更有用
-- 直接把先验给$σ_(x_1), σ_(x_2), ρ$，然后使用这些值来手动建立协方差矩阵
-
-这里，暂时选择第三种。于是由协方差矩阵得到的$R^2$显示，我们模型中的变量是高度相关的。
-
-#let csv1 = csv("book/bap-04-multireg-r2.csv")
-#figure(
-  tableq(csv1, 10, inset: 0.31em),
-  caption: "多元线性回归的R²",
-)
-
-```python
-with pm.Model() as multireg_pearson:
-    μ = pm.Normal("μ", mu=X.mean(0), sigma=10, shape=2)
-    σ_1 = pm.HalfNormal("σ_1", 10)
-    σ_2 = pm.HalfNormal("σ_2", 10)
-    ρ = pm.Uniform("ρ", -1.0, 1.0)
-    r2 = pm.Deterministic("r2", ρ**2)
-    cov = pm.math.stack(([σ_1**2, σ_1 * σ_2 * ρ], [σ_1 * σ_2 * ρ, σ_2**2]))
-    y_pred = pm.MvNormal("y_pred", mu=μ, cov=cov, observed=X)
-
-    idata_p = pm.sample(random_seed=123)
-```
-
 = softmax 回归
 <softmax-回归>
 
@@ -324,7 +280,7 @@ y_pred = [np.exp(point) / np.sum(np.exp(point), axis=0) for point in data_pred]
 f"{np.sum(y_s == np.argmax(y_pred, axis=1)) / len(y_s):.2f}"  # 0.98
 ```
 
-结果是，我们正确地对数据点进行了分类，只漏掉了 3 个样本。但真正评估我们模型性能的测试将是在没有用于拟合模型的数据上检查它。否则，我们可能高估了模型对其他数据的泛化能力。具体方法将在下一章中详述。
+结果是，我们正确地对数据点进行了分类，只漏掉了 3 个样本。但真正评估我们模型性能的测试将是在没有用于拟合模型的数据上检查它。否则，我们可能高估了模型对其他数据的泛化能力。具体方法已在第 3 讲「模型评估与选择」中详述。
 
 这里的后验，或者说，每个参数的边际分布都非常宽。宽后验是由于所有的概率之和必须为$1$的条件。考虑到这个条件，我们使用的参数超过了完全指定模型的需要。简单说，若有和为$1$的 10 个数，我们只需要知道其中的 9 个，其他的可计算获得。一个解决方案是将额外的参数固定为某个值，如$0$。下面的代码中，我们不再指定$μ$的先验，从而在不直接模拟产生$0$的因素的情况下修正过剩的$0$。
 
@@ -342,86 +298,3 @@ with pm.Model() as model_sf:
 
     idata_sf = pm.sample(random_seed=123)
 ```
-
-= Poisson 回归
-<Poisson-回归>
-
-== ZIP 模型
-
-Poisson 分布假设事件的发生是相互独立的，且是在一个固定的时间/空间间隔上发生的。这种离散分布的参数化只用一个值$λ$（这里统一用$μ$表示）对应于分布的均值和方差。虽然$μ$是一个浮点数，但分布的输出总是一个整数。
-
-当使用 Poisson 分布，我们会注意到，在进行后验预测检查时，模型产生的$0$相比数据更少。通常情况下，我们需要假设有 2 个分布的混合
-
-- 概率为$ψ$的 Poisson 分布
-- 以概率$1 - ψ$产生额外的$0$
-
-这被称为零膨胀 Poisson（zero-inflated Poisson，ZIP）模型。基本上，ZIP 分布是
-
-$
-    p(y_j = 0) & = 1 - ψ + (ψ) e^(-mu) \
-  p(y_j = k_i) & = ψ frac(μ_i^x e^(-mu), x_i!)
-$
-
-即，零生成过程和 Poisson 分布的混合。其中，速率$μ$是一个随机变量的 Gamma 分布。当数据过于分散时，即数据的方差大于其均值时，负二项分布是 Poisson 分布的一个有用的替代方法。
-
-```python
-n = 100
-θ_real = 2.5
-ψ = 0.1
-condition = np.random.random() > (1 - ψ)
-noise = np.random.poisson(θ_real)
-counts = np.array([(condition) * noise for _ in range(n)])
-
-with pm.Model() as ZIP:
-    ψ = pm.Beta("ψ", 1, 1)
-    θ = pm.Gamma("θ", 2, 0.1)
-    y = pm.ZeroInflatedPoisson("y", ψ, θ, observed=counts)
-
-    idata_z = pm.sample(random_seed=123)
-```
-
-== ZIP 回归
-
-现在试着使用 Poisson 或 ZIP 分布来进行回归分析，输出一个计数变量。这里使用指数函数$e$作为激活函数。这种选择保证了线性模型返回的值总是正值。
-
-$ θ = e^((α + 𝑿 β)) $
-
-假设一个公园有 250 组游客。以下是每组数据的组成
-
-- 他们钓到的鱼的数量（`fish_caught`）
-- 该组有多少孩子（`child`）
-- 他们是否带了露营者来（`camper`）
-
-利用这些数据，建立一个模型，以孩子和露营者预测钓到的鱼的数量。其中，`camper` 是一个二进制变量，当 `camper` 取值为$0$时，涉及$β_1$的项也将为$0$，模型简化为一个单自变量的回归。
-
-#let csv1 = csv("data/fish.csv")
-#figure(
-  tableq(csv1.slice(0, 5), 8, inset: 0.31em),
-  caption: "Fish 数据集",
-)
-
-#tip[
-  表示某项属性的缺失/存在的变量通常表示为哑变量（dummy variable）。
-]
-
-```python
-with pm.Model() as ZIP_reg:
-    ψ = pm.Beta("ψ", 1, 1)
-    α = pm.Normal("α", 0, 10)
-    β = pm.Normal("β", 0, 10, shape=2)
-    θ = pm.math.exp(α + β[0] * fish["child"] + β[1] * fish["camper"])
-    yl = pm.ZeroInflatedPoisson("yl", ψ, θ, observed=fish["count"])
-
-    idata_zr = pm.sample(random_seed=123)
-```
-
-可看出，儿童人数越多，捕到的鱼数量越少。另外，带着露营者出行的人一般都能钓到更多的鱼。若我们检查孩子和露营者的系数，我们会发现
-
-- 每多$1$个孩子，预期的捕鱼数量就会减少约$0.93$
-- 乘坐露营车会增加约$0.81$的预期捕鱼数量
-
-#let csv1 = csv("book/bap-04-fish-zipreg.csv")
-#figure(
-  tableq(csv1, 10, inset: 0.31em),
-  caption: "ZIP 回归系数",
-)

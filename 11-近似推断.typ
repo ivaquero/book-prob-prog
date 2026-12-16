@@ -1,5 +1,5 @@
 #import "lib/lib.typ": *
-#show: chapter-style.with(title: "Non-Markov 抽样", info: info)
+#show: chapter-style.with(title: "近似推断：网格、Laplace 与变分", info: info)
 
 = Bayesian 抽样
 

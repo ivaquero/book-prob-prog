@@ -233,49 +233,84 @@ with pm.Model(coords=coords_ball) as model_football:
   caption: "进球的森林图",
 ) <ball-forest>
 
-= 因果推断
+= 分层线性回归
+<分层线性回归>
 
-概率编程的另一个重要课题是，因果推断。其思想来源于，数据的原因不能仅从数据中提取。*没有原因，就不会有结果*。因果推断重点关注如下 3 个问题：
+本节，我们创建八个相关组，其中一个组只有一个数据点。
 
-- 变量的关联（association，≠相关）
-- 干预（intervention）的预测
-- 缺失观测的填补（imputation）\
-  知道原因意味着
+```python
+N = 20
+groups = ["A", "B", "C", "D", "E", "F", "G", "H"]
+M_g = len(groups)
+idx_g = np.repeat(range(M_g - 1), N)
+idx_g = np.append(idx_g, 7)
+np.random.seed(314)
+α_real_g = np.random.normal(2.5, 0.5, size=M_g)
+β_real_g = np.random.beta(6, 1, size=M_g)
+ϵ_real_g = np.random.normal(0, 0.5, size=len(idx_g))
+y_m_g = np.zeros(len(idx_g))
+x_m_g = np.random.normal(0, 1, len(idx_g))
+y_m_g = α_real_g[idx_g] + β_real_g[idx_g] * x_m_g + ϵ_real_g
 
-- 能够预测干预的后果
-- 能够构建未观察到的反事实结果\
-  即使目标是描述性的，也需要因果模型。因为样本与总体不同，要描述总体需要对因果思考。
-
-#warning[
-  经典假设检验的风险
-  - 许多过程会产生相似的概率分布
-  - 不同的零假设，会得到相互矛盾的结论
-]
-
-== DAG
-
-有向无环图（directed acyclic graph，DAG），是一个没有有向循环的、有限的有向图。它可以帮助明晰问题，"在没有额外假设的情况下，我们能做出什么决定？"。
+_, ax_g = plt.subplots(2, 4, figsize=(10, 5), sharex=True, sharey=True)
+j_g, k_g = 0, N
+ax_g = ax_g.flatten()
+for i, g in enumerate(groups):
+    ax_g[i].scatter(x_m_g[j_g:k_g], y_m_g[j_g:k_g], marker=".")
+    ax_g[i].set_title(f"group {g}")
+    j_g += N
+    k_g += N
+```
 
 #figure(
-  image("models/srt-ch01-dag.png", width: 30%),
-  caption: "DAG",
+  image("images/bbap/bap-04-hier-groups.png", width: 60%),
+  caption: "合成数据集",
 )
 
-在一个因果模型中，加入所有元素往往是不明智的。通过 DAG 递进查询（query），可以逼近真相。
+分层线性模型有两种常见的参数化：中心化和非中心化。 中心化的特点是直接估计各个组的参数；如，明确估计每组的斜率；非中心化估计所有组的共同斜率，然后估计每个组的斜率。值得注意的是，我们仍在对每个组的斜率进行建模，但相对于公共斜率，我们获得的信息是相同的，只是表示方式不同。
 
-由上图，可以写出如下关系
+```python
+with pm.Model(coords=coords) as hierarchical_centered:
+    # hyper-priors
+    α_μ_h = pm.Normal("α_μ", mu=y_m_g.mean(), sigma=1)
+    α_σ_h = pm.HalfNormal("α_σ", 5)
+    β_μ_h = pm.Normal("β_μ", mu=0, sigma=1)
+    β_σ_h = pm.HalfNormal("β_σ", sigma=5)
+    # priors
+    α_h = pm.Normal("α", mu=α_μ_h, sigma=α_σ_h, dims="group")
+    β_h = pm.Normal("β", mu=β_μ_h, sigma=β_σ_h, dims="group")
+    σ_h = pm.HalfNormal("σ", 5)
+    _ = pm.Normal(
+        "y_pred", mu=α_h[idx_g] + β_h[idx_g] * x_m_g, sigma=σ_h, observed=y_m_g
+    )
 
-$
-  Y & ∼ X \
-  Y & ∼ X + A \
-  Y & ∼ X + A + B \
-  Y & ∼ X + C \
-  Y & ∼ X + A + C \
-  Y & ∼ X + B + C
-$
+    idata_cen = pm.sample(random_seed=123)
+```
 
-但，实际上的模型只需要最后一个关系式，即
+不同之处在于，对于模型`hierarchical_centered`，我们定义了$β ~ 𝒩(β_μ, β_σ)$，而对于`hierarchical_non_centered`，我们定义了$β = β_μ + β_"offset" * β_σ$。非中心参数化更有效：当我运行模型时，我只得到 2 个散度，而非像以前的 148 个。为了消除这些剩余的分歧，我们可能仍然需要增加 `target_accept`。要完全理解为什么这种重新参数化起作用，需要了解后验分布的几何形状；本讲只需记住：非中心化参数化能显著减少散度。
 
-$ Y ∼ X + B + C $
+```python
+with pm.Model(coords=coords) as hierarchical_non_centered:
+    # hyper-priors
+    α_μ_hn = pm.Normal("α_μ", mu=y_m_g.mean(), sigma=1)
+    α_σ_hn = pm.HalfNormal("α_σ", 5)
+    β_μ_hn = pm.Normal("β_μ", mu=0, sigma=1)
+    β_σ_hn = pm.HalfNormal("β_σ", sigma=5)
+    # priors
+    α_hn = pm.Normal("α", mu=α_μ_hn, sigma=α_σ_hn, dims="group")
+    β_offset_hn = pm.Normal("β_offset", mu=0, sigma=1, dims="group")
+    β_hn = pm.Deterministic("β", β_μ_hn + β_offset_hn * β_σ_hn, dims="group")
+    σ_hn = pm.HalfNormal("σ", 5)
+    _ = pm.Normal("y_pred", mu=α_hn[idx_g] + β_hn[idx_g] * x_m_g, sigma=σ_hn, observed=y_m_g)
+
+    idata_ncen = pm.sample(random_seed=123, target_accept=0.85)
+```
+
+H组的估计仍然是不确定性较高的估计。@hier-comp 显示了八组中每一组的拟合线。我们可以看到我们成功地将一条线拟合到一个点。每条线都受到其他组线的通知，因此我们并没有真正将线调整为单个点。相反，我们正在将其他组中的点通知的线调整为单个点。
+
+#figure(
+  image("images/bbap/bap-04-hier-fit.png", width: 70%),
+  caption: "分层模型拟合",
+) <hier-comp>
 
 #bibx(bib)

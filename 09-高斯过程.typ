@@ -1,5 +1,5 @@
 #import "lib/lib.typ": *
-#show: chapter-style.with(title: "Gaussian 过程", info: info)
+#show: chapter-style.with(title: "高斯过程", info: info)
 
 = 线性模型及其扩展
 <线性模型及其扩展>
@@ -260,7 +260,7 @@ with pm.Model() as model_islands:
 
 为了探讨岛屿 - 社会之间的相关性，我们必须将协方差矩阵变成一个相关矩阵。可得到两个观察结果是，Hawaii 是非常孤独的。另外，Malekula（Ml）、Tikopia（Ti）和 Santa Cruz（SC），彼此高度相关。
 
-#let csv1 = csv("./python/bap-08-island-cov.csv")
+#let csv1 = csv("book/bap-08-island-cov.csv")
 #figure(
   tableq(csv1.slice(0, 5), 11, inset: 0.31em),
   caption: "距离相关矩阵",
@@ -279,7 +279,7 @@ Malekula、Tikopia 和 Santa Cruz 之间的相关性如何描述了这样一个�
 <GP-分类>
 
 == 逻辑回归
-<逻辑回归>
+<gp-逻辑回归>
 
 GP 不仅限于回归，也可用于分类。从最简单的分类问题开始：两个类，`setosa` 和 `versicolor`，只有一个独立变量 `sepal_length`。我们对分类变量 `setosa` 和 `versicolor` 进行 0-1 编码。对于这个模型，我们不使用 `pm.gp.Marginal` 类来实例化 GP 先验，而是使用 `pm.gp.Latent` 类。后者更通用，可用于任何似然。前者仅限于 Gaussian 似然。
 

@@ -1,5 +1,5 @@
 #import "lib/lib.typ": *
-#show: chapter-style.with(title: "Poisson 过程", info: info)
+#show: chapter-style.with(title: "泊松过程与 Cox 过程", info: info)
 
 = Poisson 过程
 <Poisson-过程>
@@ -172,6 +172,90 @@ $
 正如 GP 是一个随机变量的集合，其中这些随机变量的每个有限集合都具有多元 Gaussian 分布一样，PP 是一个随机变量的集合，其中，这些随机变量的每个有限集合都具有 Poisson 分布。我们可把 PP 看成是给定空间中的点集合上的分布。由于 Poisson 分布的速率仅限于正值，所以使用指数作为激活函数。
 
 PP 有许多扩展。我们可以允许$λ$作为时间或空间的函数而变化，而非保持不变；这被称为非均质 PP。下面我们将探索这些颇具代表性的随机过程。
+
+
+= Poisson 回归
+<Poisson-回归>
+
+== ZIP 模型
+
+Poisson 分布假设事件的发生是相互独立的，且是在一个固定的时间/空间间隔上发生的。这种离散分布的参数化只用一个值$λ$（这里统一用$μ$表示）对应于分布的均值和方差。虽然$μ$是一个浮点数，但分布的输出总是一个整数。
+
+当使用 Poisson 分布，我们会注意到，在进行后验预测检查时，模型产生的$0$相比数据更少。通常情况下，我们需要假设有 2 个分布的混合
+
+- 概率为$ψ$的 Poisson 分布
+- 以概率$1 - ψ$产生额外的$0$
+
+这被称为零膨胀 Poisson（zero-inflated Poisson，ZIP）模型。基本上，ZIP 分布是
+
+$
+    p(y_j = 0) & = 1 - ψ + (ψ) e^(-mu) \
+  p(y_j = k_i) & = ψ frac(μ_i^x e^(-mu), x_i!)
+$
+
+即，零生成过程和 Poisson 分布的混合。其中，速率$μ$是一个随机变量的 Gamma 分布。当数据过于分散时，即数据的方差大于其均值时，负二项分布是 Poisson 分布的一个有用的替代方法。
+
+```python
+n = 100
+θ_real = 2.5
+ψ = 0.1
+condition = np.random.random() > (1 - ψ)
+noise = np.random.poisson(θ_real)
+counts = np.array([(condition) * noise for _ in range(n)])
+
+with pm.Model() as ZIP:
+    ψ = pm.Beta("ψ", 1, 1)
+    θ = pm.Gamma("θ", 2, 0.1)
+    y = pm.ZeroInflatedPoisson("y", ψ, θ, observed=counts)
+
+    idata_z = pm.sample(random_seed=123)
+```
+
+== ZIP 回归
+
+现在试着使用 Poisson 或 ZIP 分布来进行回归分析，输出一个计数变量。这里使用指数函数$e$作为激活函数。这种选择保证了线性模型返回的值总是正值。
+
+$ θ = e^((α + 𝑿 β)) $
+
+假设一个公园有 250 组游客。以下是每组数据的组成
+
+- 他们钓到的鱼的数量（`fish_caught`）
+- 该组有多少孩子（`child`）
+- 他们是否带了露营者来（`camper`）
+
+利用这些数据，建立一个模型，以孩子和露营者预测钓到的鱼的数量。其中，`camper` 是一个二进制变量，当 `camper` 取值为$0$时，涉及$β_1$的项也将为$0$，模型简化为一个单自变量的回归。
+
+#let csv1 = csv("data/fish.csv")
+#figure(
+  tableq(csv1.slice(0, 5), 8, inset: 0.31em),
+  caption: "Fish 数据集",
+)
+
+#tip[
+  表示某项属性的缺失/存在的变量通常表示为哑变量（dummy variable）。
+]
+
+```python
+with pm.Model() as ZIP_reg:
+    ψ = pm.Beta("ψ", 1, 1)
+    α = pm.Normal("α", 0, 10)
+    β = pm.Normal("β", 0, 10, shape=2)
+    θ = pm.math.exp(α + β[0] * fish["child"] + β[1] * fish["camper"])
+    yl = pm.ZeroInflatedPoisson("yl", ψ, θ, observed=fish["count"])
+
+    idata_zr = pm.sample(random_seed=123)
+```
+
+可看出，儿童人数越多，捕到的鱼数量越少。另外，带着露营者出行的人一般都能钓到更多的鱼。若我们检查孩子和露营者的系数，我们会发现
+
+- 每多$1$个孩子，预期的捕鱼数量就会减少约$0.93$
+- 乘坐露营车会增加约$0.81$的预期捕鱼数量
+
+#let csv1 = csv("book/bap-04-fish-zipreg.csv")
+#figure(
+  tableq(csv1, 10, inset: 0.31em),
+  caption: "ZIP 回归系数",
+)
 
 = Cox 过程
 <Cox-过程>
