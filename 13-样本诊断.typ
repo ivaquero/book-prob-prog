@@ -66,7 +66,11 @@ MCMC 方法在理论上保证了在非常一般的条件和无限数量的样本
 一种比较独立链的定量方法是使用 Rhat 统计量。这个测试的想法是计算链之间的方差与链内的方差。理想情况下，我们的期望值为$1$。作为经验法则，我们可接受低于$1.1$的值；更高的值意味着缺乏收敛性。Rhat 可以由 `az.rhat()` 计算，也可由 `az.summary()` 默认给出，或通过 `az.plot_forest(..., r_hat=True)` 获取。
 
 #let csv1 = csv("book/bap-09-hier-summary.csv")
-#figure(tableq(csv1, 10, inset: 0.31em), caption: "模型的归纳对比", kind: table)
+#figure(
+  tableq(csv1, 10, inset: 0.31em),
+  caption: "模型的归纳对比",
+  kind: table,
+)
 
 == Monte Carlo 误差
 

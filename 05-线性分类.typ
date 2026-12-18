@@ -75,7 +75,11 @@ with pm.Model() as model_lg:
 ```
 
 #let csv1 = csv("book/bap-04-iris-logreg.csv")
-#figure(tableq(csv1, 10, inset: 0.31em), caption: "逻辑回归的系数", kind: table)
+#figure(
+  tableq(csv1, 10, inset: 0.31em),
+  caption: "逻辑回归的系数",
+  kind: table,
+)
 
 下图显示了萼片长度与鸢尾种类的关系（`setosa = 0`，`versicolor = 1`）。为了避免重叠，这里二进制响应变量是抖动的。S 形线是$θ$的均值。这条线可被解释为知道萼片长度的值时，花是 `versicolor`（x = 1）的概率。决策边界被表示为一条垂直线，左边对应于$0$（`setosa`），右边的值对应于 $1$ （`versicolor`）。。半透明带为各曲线的 94％ HPD。
 

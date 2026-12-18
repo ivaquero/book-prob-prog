@@ -198,7 +198,11 @@ $ "BF" = frac(p(y|M_0), p(y|M_1)) $
 当$"BF" > 1$时，模型 0 比模型 1 更能解释数据。一些学者提出了带有范围的表格，以分散和方便解释。例如，下面的项目表显示了证据的强度，赞成模型 0，反对模型 1。
 
 #let data = csv("data/msr-bf.csv")
-#figure(tableq(data, 2), caption: "BF vs. 证据的强度", kind: table)
+#figure(
+  tableq(data, 2),
+  caption: "BF vs. 证据的强度",
+  kind: table,
+)
 
 若模型都具有相同的先验概率，则使用$p(y|M_k)$来比较模型。否则，必须计算后验概率。
 

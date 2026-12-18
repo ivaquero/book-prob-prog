@@ -161,7 +161,11 @@ with pm.Model() as coin_flip:
 通过 #raw("az.summary(idata, kind=\"stats\").round(2)", lang: "python", block: false) 可以得到得到均值、标准差和 94% 的 HDI，这里使用 94% 是因为这是对 95% 值的任意性友好剩余。可通过向参数 `hdi_prob` 传递一个不同的值来改变这个值。
 
 #let csv1 = csv("book/bap-02-coin.csv")
-#figure(tableq(csv1, 5, inset: 0.31em), caption: "后验描述", kind: table)
+#figure(
+  tableq(csv1, 5, inset: 0.31em),
+  caption: "后验描述",
+  kind: table,
+)
 
 我们可以使用标准差报告类似的摘要。标准差相对于 HDI 的优势在于它是一种更受欢迎的统计数据。缺点是，我们必须更加谨慎地解释它；否则，它会导致毫无意义的结果。例如，若我们计算均值$±2$个标准差，我们将得到区间$(-0.02, 0.7)$；上限与我们从 HDI 获得的$0.65$相差不大，但下限实际上超出了$θ$的可能值。
 
